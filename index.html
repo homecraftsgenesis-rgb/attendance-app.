@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance log</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--mut:light-dark(#525a70,#a4adc6);--line:light-dark(#ccd3e6,#2b3350);--zone:light-dark(#eef2ff,#131930);--acc:light-dark(#1240e0,#8ea6ff);--strip:light-dark(#1240e0,#1435ad);
+--p:light-dark(#1240e0,#3d5fe8);--al:light-dark(#0b6e6e,#127c7c);--sl:light-dark(#a34a00,#a9560f);--bh:light-dark(#6b2fb3,#7d47c2);--ab:light-dark(#b3182d,#bd2c40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:32px}h2{font-size:22px}
+p{margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--strip);color:#fff;padding-block:20px}
+header .in{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+button,input{font:inherit;color:inherit;border-radius:6px}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+header button{background:#fff;color:#1240e0;border-color:#fff;font-weight:600}
+input{width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg)}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}label input{font-size:16px;color:var(--ink)}
+#msg{background:var(--zone);padding-block:12px;border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px;padding-block:24px}
+#form{background:var(--zone);padding:18px;border-radius:8px;display:grid;gap:14px;align-content:start}
+#form h2{font-size:26px}
+#sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0}
+#sts button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.mut{color:var(--mut);font-size:14px}
+#nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}#nav h2{flex:1 1 150px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#cal b{font-size:13px;font-weight:500;color:var(--mut);text-align:center}
+#cal button{min-height:74px;padding:7px;text-align:start;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;line-height:1.2;background:var(--c,var(--bg));border-color:var(--c,var(--line))}
+#cal .on{color:#fff}#cal .off{background:var(--zone);border-color:var(--zone);color:var(--mut)}
+#cal .miss{border:2px dashed var(--acc)}
+#cal strong{font-size:16px;font-family:"Space Grotesk",Inter,sans-serif}
+#cal .sel{outline:3px solid var(--ink);outline-offset:1px}
+#cal .now strong{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.sh{display:none}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:14px}
+#stats div{padding:10px 8px 0 0;font-size:14px;color:var(--mut)}#stats .big{font-size:28px;color:var(--ink);display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--mut);font-size:14px;text-align:start;vertical-align:bottom}
+th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
+#sum td:not(:first-child),#sum th:not(:first-child){text-align:end}
+#sum tfoot td{font-weight:600;border-top:2px solid var(--ink)}
+.lk{border:0;background:none;padding:0;color:var(--acc);text-align:start;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.low{background:var(--zone);padding-block:32px}
+.low .in{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:32px}
+#prof{display:grid;gap:12px;align-content:start}#prof input{background:var(--bg)}
+#brk{margin-top:14px}
+#login{display:grid;gap:14px;max-width:420px;margin-block:48px}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+#toast button{background:none;color:inherit;border-color:currentColor}
+[hidden]{display:none!important}
+@media(max-width:860px){.top,.low .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lg{display:none}.sh{display:inline}#cal button{min-height:56px;padding:5px}#cal{gap:3px}table{font-size:14px}th{font-size:13px}#stats .big{font-size:24px}#stats div{font-size:13px}}
+</style></head><body>
+<header><div class="in"><div><h1>Attendance</h1><p id="who">&nbsp;</p></div><div class="row"><button id="im" hidden>Import Excel</button><button id="xl" hidden>Download Excel</button><button id="out" hidden>Sign out</button></div><input id="file" type="file" accept=".xlsx" hidden aria-label="Attendance sheet to import"></div></header>
+<div id="msg" role="status"><div class="in">Loading your attendance…</div></div>
+<form id="login" class="in" hidden><h2>Sign in</h2><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="main">Sign in</button><p id="lerr" role="alert"></p></form>
+<main id="app" hidden>
+<div class="in top">
+<form id="form">
+ <div><h2 id="fd"></h2><p class="mut" id="fs"></p></div>
+ <fieldset id="sts" aria-label="Status"></fieldset>
+ <div class="two"><label>Hours<input id="hrs" type="number" min="0" max="24" step="0.25" inputmode="decimal"></label>
+ <label>Remarks<input id="rem" maxlength="200" autocomplete="off"></label></div>
+ <div class="row"><button class="main" id="save">Save day</button><button type="button" id="clr">Clear day</button><button type="button" id="tod">Today</button></div>
+ <div id="todo"><p id="tl" style="margin-bottom:8px"></p><div class="row" id="tc"></div></div>
+</form>
+<section aria-label="Month">
+ <div id="nav"><h2 id="mt"></h2><button id="pv" aria-label="Previous month">‹</button><button id="nx" aria-label="Next month">›</button><button id="vw"></button></div>
+ <div id="cal"></div><div id="lst" hidden></div>
+ <div id="stats"></div>
+</section></div>
+<section class="low"><div class="in">
+ <div><h2 style="margin-bottom:12px">Monthly summary</h2><table id="sum"><thead><tr><th>Month<th>Working days<th>Days present<th>Holiday or leave<th>Hours worked</thead><tbody></tbody><tfoot></tfoot></table><p id="brk" class="mut"></p></div>
+ <form id="prof"><h2>Sheet details</h2>
+ <label>Employee<input id="f-name" maxlength="100"></label><label>Position<input id="f-position" maxlength="100"></label><label>Company<input id="f-company" maxlength="100"></label><label>Working week<input id="f-week" maxlength="100"></label><label>Hours per day<input id="f-hpd" type="number" min="0.25" max="24" step="0.25" required></label><label>Manager name<input id="f-manager" maxlength="100"></label>
+ <button class="main">Save details</button><p class="mut">The Excel download adds signature and date lines for you and your manager. Changing hours per day affects new entries only.</p><p class="mut">Your attendance is saved online, so it’s the same on every device you sign in on. Download the Excel file now and then as a backup.</p></form>
+</div></section></main>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ST={'Present':['p','P'],'Weekly off':['','Off'],'Annual leave':['al','AL'],'Sick leave':['sl','SL'],'Bank holiday':['bh','BH'],'Absent':['ab','A']};
+const HOL={'2026-12-25':'Christmas Day','2026-12-28':'Boxing Day (substitute day)','2027-01-01':"New Year's Day",'2027-03-26':'Good Friday','2027-03-29':'Easter Monday','2027-05-03':'Early May bank holiday','2027-05-31':'Spring bank holiday','2027-08-30':'Summer bank holiday','2027-12-27':'Christmas Day (substitute day)','2027-12-28':'Boxing Day (substitute day)'};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const D=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+(c||1))};
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date()),wkend=s=>[0,6].includes(D(s).getDay());
+const fmt=(s,o)=>D(s).toLocaleDateString('en-GB',o),num=n=>+(+n).toFixed(2);
+let months={},prof={},db=null,dl=null,ready=false,sel=today(),mon=sel.slice(0,7),view='cal',form=null,dirty=false,undo=null,busy=false,tt,last=today();
+const get=s=>{const e=months[s.slice(0,7)]?.['d'+s.slice(8)];return e&&ST[e.s]?e:null};
+const hpd=()=>+prof.hpd||8;
+const all=()=>Object.keys(months).sort().flatMap(m=>Object.keys(months[m]).filter(k=>/^d\d\d$/.test(k)).sort().map(k=>m+'-'+k.slice(1))).filter(get);
+const missing=()=>{const a=all(),r=[];if(!a.length)return r;for(let s=a[0];s<=today();s=add(s,1))if(!get(s)&&!wkend(s))r.push(s);return r};
+const tot=l=>{const t={w:0,p:0,h:0,k:{}};for(const s of l){const e=get(s);t.k[e.s]=(t.k[e.s]||0)+1;if(e.s!='Weekly off')t.w++;if(e.s=='Present')t.p++;t.h+=+e.h||0}return t};
+const load=()=>{const e=get(sel);dirty=false;form=e?{s:e.s,h:e.h,r:e.r||''}:HOL[sel]?{s:'Bank holiday',h:0,r:HOL[sel]}:wkend(sel)?{s:'Weekly off',h:0,r:''}:{s:'Present',h:hpd(),r:''}};
+const pick=(s,go)=>{sel=s;mon=s.slice(0,7);load();draw();if(go&&innerWidth<=860)$('form').scrollIntoView({block:'start'})};
+function drawForm(){
+ $('fd').textContent=fmt(sel,{weekday:'long',day:'numeric',month:'long'});
+ $('fs').textContent=(sel==today()?'Today. ':'')+(get(sel)?'Logged as '+get(sel).s.toLowerCase()+'.':'Not logged yet.');
+ for(const b of $('sts').children)b.setAttribute('aria-pressed',b.dataset.s==form.s);
+ $('hrs').disabled=form.s!='Present';
+ if(document.activeElement!=$('hrs'))$('hrs').value=form.h;
+ if(document.activeElement!=$('rem'))$('rem').value=form.r;
+ $('clr').hidden=!get(sel);$('tod').hidden=sel==today();
+}
+function draw(){
+ drawForm();
+ const t=today(),n=new Date(+mon.slice(0,4),+mon.slice(5),0).getDate(),days=Array.from({length:n},(_,i)=>mon+'-'+String(i+1).padStart(2,'0')),miss=missing(),ms=new Set(miss);
+ $('mt').textContent=fmt(mon,{month:'long',year:'numeric'});
+ $('vw').textContent=view=='cal'?'Show list':'Show calendar';$('cal').hidden=view!='cal';$('lst').hidden=view=='cal';
+ $('cal').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<b>${d}</b>`).join('')+days.map((s,i)=>{
+  const e=get(s),k=e?.s||(wkend(s)?'Weekly off':''),c=ST[k]?.[0],lab=k?`<span class="lg">${k}${e&&e.s=='Present'?' '+num(e.h)+'h':''}</span><span class="sh">${ST[k][1]}</span>`:ms.has(s)?'<span class="lg">To log</span><span class="sh">Log</span>':'<span></span>';
+  return `<button data-d="${s}" class="${c?'on':k?'off':''}${ms.has(s)?' miss':''}${s==sel?' sel':''}${s==t?' now':''}" style="${c?`--c:var(--${c});`:''}${i?'':'grid-column:'+((D(s).getDay()+6)%7+1)}" aria-label="${fmt(s,{day:'numeric',month:'long'})}, ${k||'not logged'}"><strong>${i+1}</strong>${lab}</button>`}).join('');
+ $('lst').innerHTML='<table><thead><tr><th>Date<th>Status<th>Hours<th>Remarks</thead><tbody>'+days.map(s=>{const e=get(s);return `<tr><td><button class="lk" data-d="${s}">${fmt(s,{weekday:'short',day:'numeric',month:'short'})}</button><td>${e?e.s:wkend(s)?'Weekly off':ms.has(s)?'To log':''}<td>${e?num(e.h):''}<td>${esc(e?.r)}`}).join('')+'</tbody></table>';
+ const x=tot(days.filter(get));
+ $('stats').innerHTML=[['Working days',x.w],['Present',x.p],['Holiday or leave',x.w-x.p],['Hours',num(x.h)]].map(([a,b])=>`<div><span class="big">${b}</span>${a}</div>`).join('');
+ $('todo').hidden=!miss.length;$('tl').textContent=miss.length==1?'1 working day still to log':miss.length+' working days still to log';
+ $('tc').innerHTML=miss.slice(0,8).map(s=>`<button type="button" data-d="${s}">${fmt(s,{weekday:'short',day:'numeric',month:'short'})}</button>`).join('')+(miss.length>8?`<span class="mut">and ${miss.length-8} more</span>`:'');
+ const g={};for(const s of all())(g[s.slice(0,7)]??=[]).push(s);
+ $('sum').tBodies[0].innerHTML=Object.keys(g).map(m=>{const v=tot(g[m]);return `<tr><td><button class="lk" data-m="${m}">${fmt(m,{month:'short',year:'numeric'})}</button><td>${v.w}<td>${v.p}<td>${v.w-v.p}<td>${num(v.h)}`}).join('')||'<tr><td colspan="5">Save your first day and its month appears here.';
+ const a=tot(all());$('sum').tFoot.innerHTML=`<tr><td>Total<td>${a.w}<td>${a.p}<td>${a.w-a.p}<td>${num(a.h)}`;
+ $('brk').textContent='Holiday or leave is made up of '+['Annual leave','Sick leave','Bank holiday','Absent'].map(k=>k.toLowerCase()+' '+(a.k[k]||0)).join(', ')+'.';
+ $('who').textContent=[prof.name,prof.position,prof.company].filter(Boolean).join(' · ')||'Add your details below';
+ $('xl').hidden=!dl||!all().length;
+}
+const say=(t,u)=>{clearTimeout(tt);$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!u;undo=u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,8000)};
+const fail=e=>say('Not saved. '+(e?.shown||'Check your connection and try again.'));
+async function put(s,e){
+ if(busy||!ready)return false;busy=true;$('save').disabled=true;
+ const m=s.slice(0,7),k='d'+s.slice(8),ref=db.doc('months/'+m);
+ try{if(months[m])await ref.update({[k]:e});else if(e)await ref.set({[k]:e});months={...months,[m]:{...months[m],[k]:e}};return true}
+ catch(x){fail(x);return false}finally{busy=false;$('save').disabled=false}
+}
+async function commit(s,e,txt,next){const old=get(s)&&{...get(s)};if(await put(s,e)){dirty=false;const n=next&&missing()[0];if(n)pick(n);else pick(s);
+ say(txt,async()=>{if(await put(s,old||null)){pick(s);say('Undone')}})}}
+// S mirrors the database: {"months/2026-04":{d05:{s,h,r}},"settings/profile":{...}}. Every save goes to /api/data.
+let S=null,subs=[],ver=0;
+const fire=()=>subs.forEach(f=>f()),note=t=>{$('msg').hidden=!t;$('msg').firstChild.textContent=t||''};
+const show=on=>{$('login').hidden=on;$('app').hidden=!on;$('im').hidden=$('out').hidden=!on;if(!on){$('xl').hidden=true;$('who').textContent='';note('')}};
+async function api(path,method='GET',body){
+ let r,j={};
+ try{r=await fetch('/api/'+path,{method,headers:body?{'content-type':'application/json'}:{},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(20000)})}
+ catch{throw{shown:'Check your connection and try again.'}}
+ try{j=await r.json()}catch{}
+ if(!r.ok){if(r.status==401&&path=='data')show(false);throw{status:r.status,shown:r.status==401&&path=='data'?'Sign in again, then save.':j.error||'The server didn’t answer properly. Try again.'}}
+ return j;
+}
+async function refresh(){
+ const v=ver;
+ try{
+  const j=await api('data');if(v!=ver)return;
+  const o={'settings/profile':j.profile};for(const[d,e]of Object.entries(j.days))(o['months/'+d.slice(0,7)]??={})['d'+d.slice(8)]=e;
+  S=o;show(true);note('');fire();
+ }catch(e){if(e.status!=401)note(S?'Couldn’t check for changes. You may be seeing older entries.':e.shown+' Reload the page to try again.')}
+}
+async function send(days,profile){
+ ver++;try{await api('data','PUT',{days,profile})}finally{ver++}
+ for(const[d,e]of Object.entries(days)){const m='months/'+d.slice(0,7),k='d'+d.slice(8);S={...S,[m]:{...S[m],[k]:e}}}
+ if(profile)S={...S,'settings/profile':profile};
+ fire();
+}
+function openStore(){
+ const meta={fromCache:false},sub=f=>{subs.push(f);if(S)f()};
+ const save=p=>async d=>p=='settings/profile'?send({},d):send(Object.fromEntries(Object.entries(d).map(([k,e])=>[p.slice(7)+'-'+k.slice(1),e])));
+ return{
+  doc:p=>({set:save(p),update:save(p),onSnapshot:f=>sub(()=>f({data:()=>S[p],metadata:meta}))}),
+  collection:c=>({limit(){return this},onSnapshot:f=>sub(()=>f({metadata:meta,docs:Object.keys(S).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>S[k]}))}))})};
+}
+async function saveFile({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+async function importFile(f){
+ if(!ready)return;
+ try{
+  await lib();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());
+  const val=c=>{const v=c.value;return v&&typeof v=='object'&&!(v instanceof Date)?v.result??v.richText?.map(t=>t.text).join('')??v.text??null:v};
+  const W=wb.getWorksheet('Daily attendance'),S=wb.getWorksheet('Summary');if(!W)return say('That file has no “Daily attendance” sheet.');
+  const oldP={...S['settings/profile']},p={...oldP},days={},old={};let n=0;
+  const map={Employee:'name',Position:'position','Working week':'week','Hours per day':'hpd','Manager name':'manager'};
+  S?.eachRow(r=>{const k=map[val(r.getCell(1))],v=val(r.getCell(2));if(k&&v!=null&&v!=='')p[k]=k=='hpd'?+v||8:String(v).slice(0,100)});
+  const co=S&&val(S.getCell('A1'));if(co)p.company=String(co).slice(0,100);
+  W.eachRow(r=>{const d=val(r.getCell(1)),s=val(r.getCell(3));if(!(d instanceof Date)||isNaN(d)||!ST[s])return;
+   const k=d.toISOString().slice(0,10),raw=val(r.getCell(4)),h=raw==null||raw===''||!isFinite(raw)?(s=='Present'?+p.hpd||8:0):+raw;
+   old[k]=get(k)&&{...get(k)};days[k]={s,h:Math.min(24,Math.max(0,h)),r:String(val(r.getCell(5))??'').slice(0,200)}});n=Object.keys(days).length;
+  if(!n)return say('No attendance days were found in that file.');
+  try{await send(days,p)}catch(x){return fail(x)}
+  dirty=false;fire();
+  say(n+' days imported',async()=>{try{await send(old,oldP);dirty=false;fire();say('Import undone')}catch(x){fail(x)}});
+ }catch(e){say('That file couldn’t be read. Choose the attendance .xlsx file.')}
+}
+function boot(st){
+ if(st?.sel){sel=st.sel;mon=st.mon;view=st.view}
+ $('sts').innerHTML=Object.keys(ST).map(s=>`<button type="button" data-s="${s}" style="--c:var(--${ST[s][0]||'mut'})">${s}</button>`).join('');
+ load();if(st?.dirty){form=st.form;dirty=true}
+ $('sts').onclick=e=>{const s=e.target.dataset.s;if(!s)return;const was=form.s;form.s=s;if(s!='Present')form.h=0;else if(was!='Present')form.h=hpd();if(s=='Bank holiday'&&!form.r)form.r=HOL[sel]||'';else if(was=='Bank holiday'&&form.r==HOL[sel])form.r='';dirty=true;drawForm()};
+ $('hrs').oninput=()=>{form.h=$('hrs').value;dirty=true};$('rem').oninput=()=>{form.r=$('rem').value;dirty=true};
+ $('form').onsubmit=e=>{e.preventDefault();const h=+form.h;if(form.s=='Present'&&!(form.h!==''&&h>=0&&h<=24))return say('Enter hours between 0 and 24.');
+  const wasNew=!get(sel);commit(sel,{s:form.s,h:form.s=='Present'?h:0,r:form.r.trim()},fmt(sel,{day:'numeric',month:'short'})+' saved as '+form.s.toLowerCase(),wasNew&&sel<=today())};
+ $('clr').onclick=()=>commit(sel,null,fmt(sel,{day:'numeric',month:'short'})+' cleared');
+ $('tod').onclick=()=>pick(today());
+ for(const i of['tc','cal','lst'])$(i).onclick=e=>{const b=e.target.closest('[data-d]');if(b)pick(b.dataset.d,1)};
+ $('sum').onclick=e=>{const m=e.target.dataset.m;if(m){mon=m;draw();$('nav').scrollIntoView({block:'start'})}};
+ const mv=n=>{const d=D(mon);d.setMonth(d.getMonth()+n);mon=iso(d).slice(0,7);draw()};$('pv').onclick=()=>mv(-1);$('nx').onclick=()=>mv(1);
+ $('vw').onclick=()=>{view=view=='cal'?'list':'cal';draw()};
+ $('toast').lastChild.onclick=()=>{const u=undo;$('toast').hidden=true;u?.()};
+ const F=['name','position','company','week','hpd','manager'];
+ let pd=st?.pd||null;const fill=()=>{for(const k of F)if(document.activeElement!=$('f-'+k))$('f-'+k).value=(pd||prof)[k]??(k=='hpd'?8:'')};
+ $('prof').oninput=()=>pd=Object.fromEntries(F.map(k=>[k,$('f-'+k).value]));
+ $('prof').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(F.map(k=>[k,$('f-'+k).value.trim()]));o.hpd=+o.hpd;try{await db.doc('settings/profile').set(o);prof=o;pd=null;if(!dirty)load();draw();say('Details saved')}catch(x){fail(x)}};
+ $('xl').onclick=xlsx;
+ $('im').onclick=()=>$('file').click();$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)importFile(f)};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden||!ready)return;const t=today();if(t!=last){if(sel==last&&!dirty)pick(t);else draw();last=t}});
+ const err=()=>{};
+ $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';try{await api('login','POST',{password:$('pw').value});$('pw').value='';await refresh()}catch(x){$('lerr').textContent=x.shown}};
+ $('out').onclick=async()=>{try{await api('login','DELETE');location.reload()}catch(x){say('Not signed out. '+x.shown)}};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!busy&&!$('app').hidden)refresh()});
+ (async()=>{
+  db=openStore();
+  let a=false,b=false;const go=()=>{if(!a||!b)return;ready=true;if(!dirty)load();fill();draw()};
+  db.collection('months').limit(1000).onSnapshot(q=>{if(q.metadata.fromCache&&!ready)return;if(busy)return;months=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));a=true;go()},err);
+  db.doc('settings/profile').onSnapshot(s=>{if(s.metadata.fromCache&&!ready)return;prof=s.data()||{};b=true;go()},err);
+  dl={save:saveFile};await refresh();
+ })();
+}
+const lib=()=>window.ExcelJS?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.onload=y;s.onerror=n;document.head.append(s)});
+async function xlsx(){
+ $('xl').disabled=true;
+ try{
+  await lib();const a=all(),A=a[0],Z=a.at(-1),rows=[];
+  for(let s=A;s<=Z;s=add(s,1)){const e=get(s)||(wkend(s)?{s:'Weekly off',h:0,r:''}:null);if(e)rows.push([s,e])}
+  const wb=new ExcelJS.Workbook(),S=wb.addWorksheet('Summary'),W=wb.addWorksheet('Daily attendance',{views:[{state:'frozen',ySplit:5}]}),O=wb.addWorksheet('Dropdown options',{state:'hidden'});
+  const long=s=>fmt(s,{day:'numeric',month:'long',year:'numeric'}),U=s=>{const[y,m,d]=s.split('-');return new Date(Date.UTC(+y,m-1,+(d||1)))};
+  const head=(w,r)=>r.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1240E0'}};c.alignment={wrapText:true,vertical:'middle'}});
+  const title=(w,l)=>l.forEach((t,i)=>{w.mergeCells(i+1,1,i+1,5);w.getCell(i+1,1).value=t;w.getCell(i+1,1).font={bold:i<2,size:i?12:16}});
+  Object.keys(ST).forEach((s,i)=>O.getCell(i+1,1).value=s);
+  title(S,[prof.company||'',{formula:'B5',result:prof.name||''},'Employee attendance sheet']);
+  [['Employee',prof.name||''],['Position',prof.position||''],['Period',long(A)+' to '+long(Z)],['Working week',prof.week||''],['Hours per day',hpd()]].forEach((r,i)=>{S.getRow(5+i).values=r;S.getCell(5+i,1).font={bold:true};S.getCell(5+i,2).alignment={horizontal:'left'}});
+  S.getRow(11).values=['Month','Working days','Days present','Holiday or leave','Hours worked'];head(S,S.getRow(11));
+  const end=5+rows.length,R=c=>`'Daily attendance'!$${c}$6:$${c}$${end}`,g={};for(const[s]of rows)(g[s.slice(0,7)]??=[]).push(s);
+  const ks=Object.keys(g),L=12+ks.length;
+  ks.forEach((m,i)=>{const n=12+i,v=tot(g[m].filter(get)),q=`${R('A')},">="&A${n},${R('A')},"<"&EDATE(A${n},1)`;
+   S.getRow(n).values=[U(m),{formula:`COUNTIFS(${q},${R('C')},"<>Weekly off")`,result:v.w},{formula:`COUNTIFS(${q},${R('C')},"Present")`,result:v.p},{formula:`B${n}-C${n}`,result:v.w-v.p},{formula:`SUMIFS(${R('D')},${q})`,result:num(v.h)}];S.getCell(n,1).numFmt='mmmm yyyy';S.getCell(n,1).alignment={horizontal:'left'}});
+  const T=tot(a);S.getRow(L).values=['Total',...[['B',T.w],['C',T.p],['D',T.w-T.p],['E',num(T.h)]].map(([c,r])=>({formula:`SUM(${c}12:${c}${L-1})`,result:r}))];S.getRow(L).font={bold:true};
+  [['Employee signature','','','Date'],['Manager name',prof.manager||''],['Manager signature','','','Date']].forEach((r,i)=>{const n=L+3+i*2;S.getRow(n).values=r;S.getRow(n).height=26;for(const c of i==1?[2,3]:[2,3,5])S.getCell(n,c).border={bottom:{style:'thin'}}});
+  title(W,[prof.company||'',prof.name||'',`${prof.position||''}  |  Daily attendance  |  ${long(A)} to ${long(Z)}`]);
+  W.getRow(5).values=['Date','Day','Status','Hours','Remarks'];head(W,W.getRow(5));
+  rows.forEach(([s,e],i)=>{const n=6+i,h=num(e.h),auto=h===(e.s=='Present'?hpd():0);
+   W.getRow(n).values=[U(s),fmt(s,{weekday:'long'}),e.s,auto?{formula:`IF(C${n}="Present",'Summary'!$B$9,0)`,result:h}:h,e.r||null];W.getCell(n,1).numFmt='dd/mm/yyyy';W.getCell(n,1).alignment={horizontal:'left'};
+   W.getCell(n,3).dataValidation={type:'list',allowBlank:true,formulae:["'Dropdown options'!$A$1:$A$6"]}});
+  S.columns.forEach((c,i)=>c.width=[22,20,16,18,16][i]);W.columns.forEach((c,i)=>c.width=[14,14,16,10,40][i]);
+  S.pageSetup={paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1};W.pageSetup={paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'5:5'};
+  const buf=await wb.xlsx.writeBuffer();
+  await dl.save({filename:`Attendance sheet - ${(prof.name||'Employee').replace(/[^\p{L}\d ._-]/gu,'')}.xlsx`,data:new Blob([buf])});say('Attendance sheet saved');
+ }catch(e){if(e?.code!='declined')say('The Excel file couldn’t be saved. Try again in a moment.')}
+ finally{$('xl').disabled=false}
+}
+boot({});
+}
+</script></body></html>
